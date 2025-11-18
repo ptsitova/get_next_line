@@ -1,0 +1,96 @@
+to compile use: cc -Wall -Wextra -Werror -D BUFFER_SIZE=n
+
+1. File Descriptors and read() 
+
+- fd is a non-negative integer that uniquely identifies an open file or input/output 
+resource within a process. It allows programs to perform operations like reading, writing, 
+and closing files using system calls. In UNIX, open files are represented by file 
+descriptors, each process maintains a file descriptor table that maps these descriptors 
+to the actual file connections managed by the kernel. 
+
+- On success, the number of bytes 
+read is returned (zero indicates end of file), and the file position is advanced by this 
+number. It is not an error if this number is smaller than the number of bytes requested; 
+this may happen for example because fewer bytes are actually available right now 
+(maybe because we were close to end-of-file, or because we are reading from a pipe, 
+or from a terminal), or because read() was interrupted by a signal. See also NOTES. 
+
+- read returns 0 when reached the end of file (EOF) 
+
+- On error, -1 is returned, and errno is set to indicate the error. In this case, 
+it is left unspecified whether the file position (if any) changes. 
+
+- When reading from a file, a program accesses data that is pre-stored and does not 
+require user interaction, while reading from standard input (stdin) typically involves 
+real-time user input during program execution. Additionally, stdin allows for dynamic input, 
+which can change with each execution, whereas file input remains constant unless the file 
+itself is modified.
+
+<stdio.h> stands for "standard input/output" library.
+
+
+2. Memory Management in C 
+
+- When reading from a file, a program accesses data that is pre-stored and does not require 
+user interaction, while reading from standard input (stdin) typically involves real-time 
+user input during program execution. Additionally, stdin allows for dynamic input, which 
+can change with each execution, whereas file input remains constant unless the file itself 
+is modified. When reading from a file, a program accesses data that is pre-stored and does 
+not require user interaction, while reading from standard input (stdin) typically involves 
+real-time user input during program execution. Additionally, stdin allows for dynamic input, 
+which can change with each execution, whereas file input remains constant unless the file 
+itself is modified (if ptr is NULL no free operation is performed). sizeof() operator is 
+a very useful tool that helps programmers understand how much memory a variable or data 
+type occupies in the computer's memory. 
+
+- you can't allocate too much. You have to free everything in order to avoid memory leaks. 
+Always set the pointer to NULL after freeing it, ensuring it no longer points to a 
+deallocated memory block (called dangling pointer). Double frees occur when the free() 
+function is called more than once on the same memory address, which can corrupt memory 
+management data structures. 
+
+
+3. Static Variables 
+
+- In C programming, a static variable is declared using static keyword and have the 
+property of retaining their value between multiple function calls. It is initialized only 
+once and is not destroyed when the function returns a value. It extends the lifetime of the 
+variable till the end of the program.
+
+- Local variables are declared within a function and only exist during its execution, 
+while static local variables retain their value between function calls but are still 
+limited to the function's scope. Global variables are declared outside any function and 
+can be accessed from anywhere in the program, persisting throughout its execution. 
+
+- Static Storage Duration: Static variables are allocated in a special memory area that 
+persists for the entire duration of the program. Unlike local variables, which are stored 
+on the stack and are destroyed when a function exits, static variables remain in memory. 
+
+
+5. Buffering and Partial Reads 
+
+- The read() function in C may not return a full line in one call because it reads data in 
+chunks determined by the buffer size, and the data may not be available all at once, 
+especially in cases of serial communication or when reading from files.
+
+Setting the buffer size too small can lead to a range of issues, including:
+	Data loss or corruption: 	If the buffer is too small, data may be lost or corrupted 
+								during transmission, which can lead to errors, crashes, 
+								or even system failures.
+	Slow data transfer rates: 	A small buffer size can slow down data transfer rates, 
+								as the system has to wait for the buffer to fill up before 
+								transferring data.
+	Inefficient resource allocation: 	A small buffer size can lead to inefficient 
+										resource allocation, as the system has to 
+										constantly switch between processing data and 
+										waiting for the buffer to fill up.
+
+On the other hand, setting the buffer size too large can also lead to issues, including:
+	Memory shortages: 	A large buffer size can lead to memory shortages, as a significant 
+						amount of memory is allocated to the buffer.
+	Inefficient resource allocation: 	A large buffer size can lead to inefficient 
+										resource allocation, as the system may prioritize 
+										filling up the buffer over processing data.
+	Performance issues:	A large buffer size can lead to performance issues, as the system 
+						has to process larger amounts of data at once, which can slow down 
+						processing times.
