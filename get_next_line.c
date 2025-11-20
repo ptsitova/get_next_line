@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:13 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/18 20:56:40 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/20 16:14:02 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,10 @@ static char	*ft_strjoin(char *next_l, char const *str, int n)
 	const size_t	length_str = n;
 	char			*mem;
 
+	if(next_l == NULL)
+	{
+		return (NULL);
+	}
 	mem = malloc(length_next_l + length_str +1);
 	if (mem == NULL)
 	{
@@ -38,99 +42,141 @@ static char	*ft_strjoin(char *next_l, char const *str, int n)
 	return (mem);
 }
 
-static int	initiate_line(char **next_line, char **leftover, int fd)
+static int	initiate_line(char **next_line, char **leftover)
 {
-	char	tmp[1];
+	char	*new_line_ptr;
+	char	*tmp;
 	
-	if (read(fd, tmp, 0) == -1)
+	if (*leftover != NULL)
 	{
+		if (ft_strchr(*leftover, '\n') != NULL)
+		{
+			new_line_ptr = ft_strchr(*leftover, '\n');
+			*next_line = ft_substr(*leftover, 0, (new_line_ptr - *leftover + 1));
+			tmp = *leftover;
+			*leftover = ft_strdup(new_line_ptr + 1);
+			free(tmp);
+			if (*next_line == NULL || *leftover == NULL)
+				return (-1);
+			return (1);
+		}
+		*next_line = ft_strdup(*leftover);
+		if (*next_line == NULL)
+			return (-1);
+		free(*leftover);
+		*leftover = NULL;
 		return (0);
 	}
 	*next_line = ft_strdup("");
-	// printf("leftover: %s\n", *leftover);
-	if (*next_line != NULL && *leftover != NULL)
-	{
-		// no strjoin just overwrite?
-		*next_line = ft_strjoin(*next_line, *leftover, ft_strlen(*leftover));
-		free(*leftover);
-		*leftover = NULL;
-	}
 	if (*next_line == NULL)
-	{
-		return (0);
-	}
-	return (1);
+		return (-1);
+	return (0);
 }
 
-// void	find_new_line(char **new_line_ptr, char **next_line, char *buffer, int fd)
+// static char *read_until_new_line(char *next_line, char *buffer, char **leftover, int fd)
 // {
 // 	ssize_t	bytes_read;
+// 	char	*new_line_ptr;
 	
-// 	while (*new_line_ptr == NULL)
+// 	bytes_read = read(fd, buffer, BUFFER_SIZE);
+// 	if (bytes_read <= 0)
 // 	{
-// 		*next_line = ft_strjoin(*next_line, buffer, BUFFER_SIZE);
+// 		if (bytes_read == 0 && next_line[0] != '\0')
+// 			return (free(buffer), free(*leftover), next_line);
+// 		return (free(buffer), free(*leftover), free(next_line), NULL);
+// 	}
+// 	buffer[bytes_read] = '\0';
+// 	new_line_ptr = ft_strchr(buffer, '\n');
+// 	while (new_line_ptr == NULL)
+// 	{
+// 		next_line = ft_strjoin(next_line, buffer, bytes_read);
 // 		bytes_read = read(fd, buffer, BUFFER_SIZE);
 // 		buffer[bytes_read] = '\0';
-// 		printf("\tsecond read return %zi buffer=[%s]\n", bytes_read, buffer);
-// 		if (bytes_read)
+// 		if (bytes_read <= 0)
 // 		{
-// 			*new_line_ptr = ft_strchr(buffer, '\n');
+// 			if (next_line != NULL)
+// 				return (free(buffer), next_line);
+// 			return (free(next_line), NULL);
 // 		}
-// 		else
-// 		{
-// 			printf("\t\t--- 01\n");
-// 			*next_line = ft_strjoin(*next_line, buffer, BUFFER_SIZE);
-// 			break ;
-// 		}
+// 		new_line_ptr = ft_strchr(buffer, '\n');
 // 	}
+// 	next_line = ft_strjoin(next_line, buffer, (new_line_ptr - buffer + 1));
+// 	free(*leftover);
+// 	*leftover = ft_strdup(new_line_ptr + 1);
+// 	return (free(buffer), next_line);
 // }
+
+static char *append_until_newline(char *next_line, char *buffer,
+		ssize_t bytes_read, int fd)
+{
+	char	*new_line_ptr;
+
+	new_line_ptr = ft_strchr(buffer, '\n');
+	while (!new_line_ptr)
+	{
+		next_line = ft_strjoin(next_line, buffer, bytes_read);
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read <= 0)
+		{
+			if (bytes_read == 0)
+				return (next_line);
+			return (NULL);
+		}
+		buffer[bytes_read] = '\0';
+		new_line_ptr = ft_strchr(buffer, '\n');
+	}
+	return (ft_strjoin(next_line, buffer, new_line_ptr - buffer + 1));
+}
+
+static char *read_until_new_line(char *next_line, char *buffer,
+		char **leftover, int fd)
+{
+	ssize_t	bytes_read;
+	char	*full_line;
+	char	*new_line_ptr;
+
+	bytes_read = read(fd, buffer, BUFFER_SIZE);
+	if (bytes_read <= 0)
+	{
+		if (bytes_read == 0 && next_line[0] != '\0')
+			return (free(buffer), free(*leftover), next_line);
+		return (free(buffer), free(*leftover), free(next_line), NULL);
+	}
+	buffer[bytes_read] = '\0';
+	full_line = append_until_newline(next_line, buffer, bytes_read, fd);
+	if (full_line == NULL)
+	{
+		return (free(next_line), NULL);
+	}
+	next_line = full_line;
+	new_line_ptr = ft_strchr(buffer, '\n');
+	free(*leftover);
+	*leftover = ft_strdup(new_line_ptr + 1);
+	return (free(buffer), next_line);
+}
 
 char	*get_next_line(int fd)
 {
 	char		*next_line;
-	char		buffer[BUFFER_SIZE + 1];
-	char		*new_line_ptr;
+	char		*buffer;
 	static char	*leftover = NULL;
-	ssize_t		bytes_read;
+	int			initiate_line_result;
 
-	// printf("first read return %zi\n", bytes_read);
-	if (initiate_line(&next_line, &leftover, fd) == 0)
+	initiate_line_result = initiate_line(&next_line, &leftover);
+	if (initiate_line_result == -1)
 	{
 		return (NULL);
 	}
-	bytes_read = read(fd, buffer, BUFFER_SIZE);
-	buffer[bytes_read] = '\0';
-	if (bytes_read > 0)
+	if (initiate_line_result == 1)
 	{
-		new_line_ptr = ft_strchr(buffer, '\n');
-		// find_new_line(&new_line_ptr, &next_line, buffer, fd);
-		while (new_line_ptr == NULL)
-		{
-			next_line = ft_strjoin(next_line, buffer, BUFFER_SIZE);
-			bytes_read = read(fd, buffer, BUFFER_SIZE);
-			printf("return value of read: [%zi]\n", bytes_read);
-			buffer[bytes_read] = '\0';
-			if (bytes_read)
-			{
-				new_line_ptr = ft_strchr(buffer, '\n');
-			}
-			else
-			{
-				next_line = ft_strjoin(next_line, buffer, BUFFER_SIZE);
-				return (next_line);
-			}
-		}
-		next_line = ft_strjoin(next_line, buffer, (new_line_ptr - buffer + 1));
-		leftover = ft_strdup(new_line_ptr + 1);
+		return(next_line);
 	}
-	else
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (buffer == NULL)
 	{
-		// printf("\t\t--- 02\n");
-		free(next_line);
 		return (NULL);
 	}
-	// printf("\t\t--- 03\n");
-	return (next_line);
+	return (read_until_new_line(next_line, buffer, &leftover, fd));
 }
 
 int	main(void)
@@ -149,6 +195,8 @@ int	main(void)
 			free(result);
 		}
 	}
+	printf("%s", result);
 	close(file_descriptor);
 	return (0);
 }
+
