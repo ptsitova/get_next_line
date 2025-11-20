@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:13 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/20 16:14:02 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/20 16:30:44 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -112,15 +112,21 @@ static char *append_until_newline(char *next_line, char *buffer,
 	char	*new_line_ptr;
 
 	new_line_ptr = ft_strchr(buffer, '\n');
-	while (!new_line_ptr)
+	while (new_line_ptr == NULL)
 	{
 		next_line = ft_strjoin(next_line, buffer, bytes_read);
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
 		if (bytes_read <= 0)
 		{
 			if (bytes_read == 0)
+			{
+				buffer[0] = '\0';
 				return (next_line);
-			return (NULL);
+			}
+			else
+			{
+				return (NULL);
+			}
 		}
 		buffer[bytes_read] = '\0';
 		new_line_ptr = ft_strchr(buffer, '\n');
@@ -133,7 +139,6 @@ static char *read_until_new_line(char *next_line, char *buffer,
 {
 	ssize_t	bytes_read;
 	char	*full_line;
-	char	*new_line_ptr;
 
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	if (bytes_read <= 0)
@@ -148,10 +153,13 @@ static char *read_until_new_line(char *next_line, char *buffer,
 	{
 		return (free(next_line), NULL);
 	}
+	if (ft_strchr(buffer, '\n') == NULL)
+	{
+		return (free(*leftover), free(buffer), full_line);
+	}
 	next_line = full_line;
-	new_line_ptr = ft_strchr(buffer, '\n');
 	free(*leftover);
-	*leftover = ft_strdup(new_line_ptr + 1);
+	*leftover = ft_strdup(ft_strchr(buffer, '\n') + 1);
 	return (free(buffer), next_line);
 }
 
