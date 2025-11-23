@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:13 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/23 18:36:47 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/23 19:28:03 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -196,7 +196,7 @@ int	main(void)
 			free(result);
 		}
 	}
-	printf("%s", result);
+	printf("\nshould be null: %s\n", result);
 	close(file_descriptor);
 	return (0);
 }
