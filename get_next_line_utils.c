@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:35 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/18 12:57:07 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/23 18:32:24 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,12 +18,27 @@ size_t	ft_strlen(const char *s)
 	int	length;
 
 	length = 0;
+	if (s == NULL)
+	{
+		return (length);
+	}
 	while (s[length] != 0)
 	{
 		length++;
 	}
 	return (length);
 }
+
+// char *free_and_return(char *ret, void *p1, void *p2, void *p3)
+// {
+// 	if (p1)
+// 		free(p1);
+// 	if (p2)
+// 		free(p2);
+// 	if (p3)
+// 		free(p3);
+// 	return (ret);
+// }
 
 void	*ft_memcpy(void *dest, const void *src, size_t n)
 {
@@ -43,37 +58,23 @@ void	*ft_memcpy(void *dest, const void *src, size_t n)
 	return (dest);
 }
 
-char	*ft_strdup(const char *s)
+char	*find_newline(const char *s)
 {
-	char			*mem;
-	const size_t	len = ft_strlen(s);
+	const unsigned char newline = '\n';
+	char	*mem;
 
-	mem = malloc(len + 1);
-	if (mem == NULL)
+	if (s == NULL) 
 	{
 		return (NULL);
 	}
-	ft_memcpy(mem, s, len);
-	mem[len] = '\0';
-	return (mem);
-}
-
-char	*ft_strchr(const char *s, int c)
-{
-	char	*mem;
-
 	mem = (char *)s;
-	if ((unsigned char)c == 0)
-	{
-		return (mem + ft_strlen(s));
-	}
-	if (ft_strlen(s) == 0)
+	if (s[0] == 0)
 	{
 		return (NULL);
 	}
 	while (*mem)
 	{
-		if (*mem == (unsigned char)c)
+		if (*mem == newline)
 		{
 			return (mem);
 		}
