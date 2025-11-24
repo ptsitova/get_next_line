@@ -6,12 +6,24 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:35 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/23 18:32:24 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/24 11:42:58 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "get_next_line.h"
 #include <stddef.h>
 #include <stdlib.h>
+
+// char *free_and_return(char *ret, void *p1, void *p2, void *p3)
+// {
+// 	if (p1)
+// 		free(p1);
+// 	if (p2)
+// 		free(p2);
+// 	if (p3)
+// 		free(p3);
+// 	return (ret);
+// }
 
 size_t	ft_strlen(const char *s)
 {
@@ -28,17 +40,6 @@ size_t	ft_strlen(const char *s)
 	}
 	return (length);
 }
-
-// char *free_and_return(char *ret, void *p1, void *p2, void *p3)
-// {
-// 	if (p1)
-// 		free(p1);
-// 	if (p2)
-// 		free(p2);
-// 	if (p3)
-// 		free(p3);
-// 	return (ret);
-// }
 
 void	*ft_memcpy(void *dest, const void *src, size_t n)
 {
@@ -60,10 +61,10 @@ void	*ft_memcpy(void *dest, const void *src, size_t n)
 
 char	*find_newline(const char *s)
 {
-	const unsigned char newline = '\n';
-	char	*mem;
+	const unsigned char	newline = '\n';
+	char				*mem;
 
-	if (s == NULL) 
+	if (s == NULL)
 	{
 		return (NULL);
 	}
@@ -81,6 +82,23 @@ char	*find_newline(const char *s)
 		mem++;
 	}
 	return (NULL);
+}
+
+char	*ft_strjoin(char *next_l, char const *str, int length_str)
+{
+	const size_t	length_next_l = ft_strlen(next_l);
+	char			*mem;
+
+	mem = malloc(length_next_l + length_str +1);
+	if (mem == NULL)
+	{
+		return (NULL);
+	}
+	ft_memcpy(mem, next_l, length_next_l);
+	ft_memcpy(&mem[length_next_l], str, length_str);
+	mem[length_next_l + length_str] = '\0';
+	free(next_l);
+	return (mem);
 }
 
 char	*ft_substr(char const *s, unsigned int start, size_t len)
