@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:35 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/24 11:42:58 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/24 13:40:36 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@
 // 	return (ret);
 // }
 
-size_t	ft_strlen(const char *s)
+size_t	len(const char *s)
 {
 	int	length;
 
@@ -84,41 +84,44 @@ char	*find_newline(const char *s)
 	return (NULL);
 }
 
-char	*ft_strjoin(char *next_l, char const *str, int length_str)
+char	*join(char *next_l, char const *str, int length_str)
 {
-	const size_t	length_next_l = ft_strlen(next_l);
+	const size_t	length_next_l = len(next_l);
 	char			*mem;
 
-	mem = malloc(length_next_l + length_str +1);
+	mem = malloc(length_next_l + length_str + 1);
 	if (mem == NULL)
 	{
 		return (NULL);
 	}
-	ft_memcpy(mem, next_l, length_next_l);
+	if (next_l != NULL)
+	{
+		ft_memcpy(mem, next_l, length_next_l);
+	}
 	ft_memcpy(&mem[length_next_l], str, length_str);
 	mem[length_next_l + length_str] = '\0';
 	free(next_l);
 	return (mem);
 }
 
-char	*ft_substr(char const *s, unsigned int start, size_t len)
+char	*find_str(char const *s, unsigned int start, size_t length)
 {
 	char			*mem;
-	const size_t	s_len = ft_strlen(s);
+	const size_t	s_len = len(s);
 	size_t			length_from_start_pos;
 	size_t			length_to_copy;
 
 	length_from_start_pos = 0;
 	if (start >= s_len)
 	{
-		len = 0;
+		length = 0;
 	}
 	else
 	{
-		length_from_start_pos = ft_strlen(&s[start]);
+		length_from_start_pos = len(&s[start]);
 	}
-	length_to_copy = len;
-	if (length_from_start_pos <= len)
+	length_to_copy = length;
+	if (length_from_start_pos <= length)
 	{
 		length_to_copy = length_from_start_pos;
 	}

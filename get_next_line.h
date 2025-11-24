@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:12:00 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/24 11:14:46 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/24 13:40:39 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,10 +19,10 @@
 
 char	*get_next_line(int fd);
 char	*find_newline(const char *s);
-size_t	ft_strlen(const char *s);
+size_t	len(const char *s);
 void	*ft_memcpy(void *dest, const void *src, size_t n);
-char	*ft_substr(char const *s, unsigned int start, size_t len);
-char	*ft_strjoin(char *next_l, char const *str, int length_str);
+char	*find_str(char const *s, unsigned int start, size_t len);
+char	*join(char *next_l, char const *str, int length_str);
 
 // # define TRACK_MALLOC(a) trackmalloc(__LINE__, __FILE__,a)
 // # define TRACK_FREE(a) trackfree(__LINE__, __FILE__,a)

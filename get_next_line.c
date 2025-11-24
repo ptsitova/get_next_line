@@ -6,7 +6,7 @@
 /*   By: ptsitova <ptsitova@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2025/11/17 09:11:13 by ptsitova      #+#    #+#                 */
-/*   Updated: 2025/11/24 11:42:34 by ptsitova      ########   odam.nl         */
+/*   Updated: 2025/11/24 13:45:28 by ptsitova      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,28 +22,28 @@
 
 static int	initiate_line(char **next_line, char **leftover)
 {
-	char	*new_line_ptr;
+	char	*newline_ptr;
+	char	*tmp;
 
 	if (*leftover != NULL)
 	{
-		new_line_ptr = find_newline(*leftover);
-		if (new_line_ptr != NULL)
+		newline_ptr = find_newline(*leftover);
+		if (newline_ptr != NULL)
 		{
-			*next_line = ft_substr(*leftover, 0,
-					(new_line_ptr - *leftover + 1));
+			*next_line = find_str(*leftover, 0, (newline_ptr - *leftover + 1));
 			if (*next_line == NULL)
 				return (free(*leftover), -1);
-			*leftover = ft_strjoin(NULL, new_line_ptr + 1,
-					ft_strlen(new_line_ptr + 1));
+			tmp = *leftover;
+			*leftover = join(NULL, newline_ptr + 1, len(newline_ptr + 1));
 			if (*leftover == NULL)
-				return (free(*next_line), -1);
-			return (1);
+				return (free(*next_line), free(tmp), -1);
+			return (free(tmp), 1);
 		}
 		*next_line = *leftover;
 		*leftover = NULL;
 		return (0);
 	}
-	*next_line = ft_strjoin(NULL, "", 0);
+	*next_line = join(NULL, "", 0);
 	if (*next_line == NULL)
 		return (-1);
 	return (0);
@@ -52,12 +52,12 @@ static int	initiate_line(char **next_line, char **leftover)
 static char	*append_until_newline(char *next_line, char *buffer,
 		ssize_t bytes_read, int fd)
 {
-	char	*new_line_ptr;
+	char	*newline_ptr;
 
-	new_line_ptr = find_newline(buffer);
-	while (new_line_ptr == NULL)
+	newline_ptr = find_newline(buffer);
+	while (newline_ptr == NULL)
 	{
-		next_line = ft_strjoin(next_line, buffer, bytes_read);
+		next_line = join(next_line, buffer, bytes_read);
 		if (next_line == NULL)
 			return (NULL);
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
@@ -74,16 +74,16 @@ static char	*append_until_newline(char *next_line, char *buffer,
 			}
 		}
 		buffer[bytes_read] = '\0';
-		new_line_ptr = find_newline(buffer);
+		newline_ptr = find_newline(buffer);
 	}
-	return (ft_strjoin(next_line, buffer, new_line_ptr - buffer + 1));
+	return (join(next_line, buffer, newline_ptr - buffer + 1));
 }
 
 static char	*read_until_new_line(char *next_line, char *buffer,
 		char **leftover, int fd)
 {
 	ssize_t	bytes_read;
-	char	*new_line_ptr;
+	char	*newline_ptr;
 
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	if (bytes_read <= 0)
@@ -98,14 +98,14 @@ static char	*read_until_new_line(char *next_line, char *buffer,
 	{
 		return (free(buffer), NULL);
 	}
-	new_line_ptr = find_newline(buffer);
-	if (new_line_ptr == NULL)
+	newline_ptr = find_newline(buffer);
+	if (newline_ptr == NULL)
 	{
 		return (free(*leftover), free(buffer), next_line);
 	}
 	free(*leftover);
-	*leftover = ft_strjoin(NULL, new_line_ptr + 1,
-			ft_strlen(new_line_ptr + 1));
+	*leftover = join(NULL, newline_ptr + 1,
+			len(newline_ptr + 1));
 	return (free(buffer), next_line);
 }
 
@@ -134,23 +134,23 @@ char	*get_next_line(int fd)
 	return (read_until_new_line(next_line, buffer, &leftover, fd));
 }
 
-// int	main(void)
-// {
-// 	int		file_descriptor;
-// 	char	*result;
+int	main(void)
+{
+	int		file_descriptor;
+	char	*result;
 
-// 	result = "";
-// 	file_descriptor = open("5_lines", O_RDONLY);
-// 	while (result)
-// 	{
-// 		result = get_next_line(file_descriptor);
-// 		if (result != NULL)
-// 		{
-// 			printf("%s", result);
-// 			free(result);
-// 		}
-// 	}
-// 	printf("\nshould be null: %s\n", result);
-// 	close(file_descriptor);
-// 	return (0);
-// }
+	result = "";
+	file_descriptor = open("5_lines", O_RDONLY);
+	while (result)
+	{
+		result = get_next_line(file_descriptor);
+		if (result != NULL)
+		{
+			printf("%s", result);
+			free(result);
+		}
+	}
+	printf("\nshould be null: %s\n", result);
+	close(file_descriptor);
+	return (0);
+}
